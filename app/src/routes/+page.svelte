@@ -72,7 +72,7 @@
 		text-align: center;
 	}
 
-	h1,h2,h3,p,li {
+	h1,h3,p,li {
 		margin: 0 0 2rem;
 		font-family: 'Death Note Font', sans-serif;
                                                 

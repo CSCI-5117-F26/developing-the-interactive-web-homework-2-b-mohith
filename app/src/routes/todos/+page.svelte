@@ -60,7 +60,7 @@
 		{#if data.todos.length}
 			<ul>
 				{#each data.todos as todo (todo.id)}
-					<TaskRow text={todo.text} />
+					<TaskRow id={todo.id} text={todo.text} />
 				{/each}
 			</ul>
 		{:else}
