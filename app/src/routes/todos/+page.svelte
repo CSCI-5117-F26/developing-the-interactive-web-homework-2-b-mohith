@@ -46,6 +46,7 @@
 
 	<section>
 		<h1>Active tasks</h1>
+		<a href="/done">View completed tasks</a>
 
 		<form method="POST">
 			<label for="task-text">New task</label>

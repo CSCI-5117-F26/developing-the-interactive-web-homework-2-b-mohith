@@ -4,7 +4,7 @@ import { auth } from '../../../lib/server/auth.js';
 import { db } from '../../../lib/server/db.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
-const todos = db.collection<{ userId: string; text: string }>('todos');
+const todos = db.collection<{ userId: string; text: string; done: boolean }>('todos');
 
 async function taskFilter(request: Request, id: string) {
 	const session = await auth.api.getSession({ headers: request.headers });
@@ -28,11 +28,11 @@ export const load: PageServerLoad = async ({ request, params }) => {
 		error(404, 'Task not found');
 	}
 
-	return { text: todo.text };
+	return { text: todo.text, done: todo.done };
 };
 
 export const actions = {
-	default: async ({ request, params }) => {
+	save: async ({ request, params }) => {
 		const filter = await taskFilter(request, params.id);
 		const formData = await request.formData();
 		const value = formData.get('text');
@@ -49,5 +49,15 @@ export const actions = {
 		}
 
 		redirect(303, '/todos');
+	},
+	complete: async ({ request, params }) => {
+	const filter = await taskFilter(request, params.id);
+	const result = await todos.updateOne(filter, { $set: { done: true } });
+
+	if (result.matchedCount === 0) {
+		error(404, 'Task not found');
 	}
+
+	redirect(303, '/todos');
+}
 } satisfies Actions;

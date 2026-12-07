@@ -12,7 +12,7 @@
 	<a href="/todos">← Back to active tasks</a>
 	<h1>Edit task</h1>
 
-	<form method="POST">
+	<form method="POST" action="?/save">
 		<label for="task-text">Task text</label>
 		<textarea id="task-text" name="text" rows="8" required>{data.text}</textarea>
 
@@ -22,6 +22,13 @@
 
 		<button type="submit">Save changes</button>
 	</form>
+	{#if data.done}
+	<p>✓ Completed</p>
+{:else}
+	<form method="POST" action="?/complete">
+		<button type="submit">Mark as done</button>
+	</form>
+{/if}
 </main>
 
 <style>
