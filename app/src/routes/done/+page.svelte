@@ -1,5 +1,6 @@
 <script lang="ts">
 	import TaskRow from '../../lib/components/TaskRow.svelte';
+	import SignedInHeader from '../../lib/components/SignedInHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -10,8 +11,8 @@
 </svelte:head>
 
 <main>
+	<SignedInHeader />
 	<h1>Completed tasks</h1>
-	<a href="/todos">Back to active tasks</a>
 
 	{#if data.todos.length}
 		<ul>

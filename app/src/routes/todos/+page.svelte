@@ -1,31 +1,9 @@
 <script lang="ts">
-    import TaskRow from '../../lib/components/TaskRow.svelte';
-	import { authClient } from '../../lib/auth-client.js';
+	import TaskRow from '../../lib/components/TaskRow.svelte';
+	import SignedInHeader from '../../lib/components/SignedInHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
-	let signingOut = $state(false);
-	let logoutError = $state('');
-
-	async function logOut() {
-		signingOut = true;
-		logoutError = '';
-
-		try {
-			const { error } = await authClient.signOut();
-
-			if (error) {
-				logoutError = error.message ?? 'Could not log out. Try again.';
-				return;
-			}
-
-			window.location.assign('/');
-		} catch {
-			logoutError = 'Could not log out. Try again.';
-		} finally {
-			signingOut = false;
-		}
-	}
 </script>
 
 <svelte:head>
@@ -33,20 +11,10 @@
 </svelte:head>
 
 <main>
-	<header>
-		<strong>Task Note</strong>
-		<button type="button" onclick={logOut} disabled={signingOut}>
-			{signingOut ? 'Logging out…' : 'Log out'}
-		</button>
-	</header>
-
-	{#if logoutError}
-		<p role="alert">{logoutError}</p>
-	{/if}
+	<SignedInHeader />
 
 	<section>
 		<h1>Active tasks</h1>
-		<a href="/done">View completed tasks</a>
 
 		<form method="POST">
 			<label for="task-text">New task</label>
@@ -76,16 +44,6 @@
 		margin: 2rem auto;
 		padding: 0 1rem;
 		color: #211b18;
-	}
-
-	header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1rem;
-		padding: 1rem 1.5rem;
-		background: #151313;
-		color: #f3ebd7;
 	}
 
 	section {

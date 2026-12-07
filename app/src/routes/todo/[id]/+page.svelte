@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
+	import SignedInHeader from '../../../lib/components/SignedInHeader.svelte';
 
 	let { data, form }: PageProps = $props();
 </script>
@@ -9,7 +10,7 @@
 </svelte:head>
 
 <main>
-	<a href="/todos">← Back to active tasks</a>
+	<SignedInHeader />
 	<h1>Edit task</h1>
 
 	<form method="POST" action="?/save">
