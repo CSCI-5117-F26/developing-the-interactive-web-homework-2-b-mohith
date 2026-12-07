@@ -1,6 +1,6 @@
 <script lang="ts">
-	import TaskRow from '../../lib/components/TaskRow.svelte';
-	import SignedInHeader from '../../lib/components/SignedInHeader.svelte';
+	import TaskRow from '../../../lib/components/TaskRow.svelte';
+	import SignedInHeader from '../../../lib/components/SignedInHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -14,7 +14,12 @@
 	<SignedInHeader />
 
 	<section>
-		<h1>Active tasks</h1>
+		<h1>{data.selectedCategory ? `${data.selectedCategory.name} — Active` : 'Active tasks'}</h1>
+
+{#if data.selectedCategory}
+	<a href="/todos">All active tasks</a>
+	<a href={`/done/${data.selectedCategory.id}`}>Completed in this category</a>
+{/if}
 
 		<form method="POST" action="?/addTask">
 			<label for="task-text">New task</label>
@@ -50,7 +55,12 @@
 		<ul>
 			{#each data.categories as category (category.id)}
 				<li>
-					<span>{category.name}</span>
+					<a
+	href={`/todos/${category.id}`}
+	aria-current={data.selectedCategory?.id === category.id ? 'page' : undefined}
+>
+	{category.name}
+</a>
 
 					<form method="POST" action="?/deleteCategory">
 						<input type="hidden" name="categoryId" value={category.id} />

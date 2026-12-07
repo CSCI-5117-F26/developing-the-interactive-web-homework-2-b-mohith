@@ -4,6 +4,7 @@ import { auth } from '../../../lib/server/auth.js';
 import { db } from '../../../lib/server/db.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
+
 const todos = db.collection<{ userId: string; text: string; done: boolean }>('todos');
 
 async function taskFilter(request: Request, id: string) {

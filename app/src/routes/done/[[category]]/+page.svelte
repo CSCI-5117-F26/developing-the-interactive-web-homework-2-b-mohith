@@ -1,6 +1,6 @@
 <script lang="ts">
-	import TaskRow from '../../lib/components/TaskRow.svelte';
-	import SignedInHeader from '../../lib/components/SignedInHeader.svelte';
+	import TaskRow from '../../../lib/components/TaskRow.svelte';
+	import SignedInHeader from '../../../lib/components/SignedInHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -12,7 +12,12 @@
 
 <main>
 	<SignedInHeader />
-	<h1>Completed tasks</h1>
+	<h1>{data.selectedCategory ? `${data.selectedCategory.name} — Completed` : 'Completed tasks'}</h1>
+
+{#if data.selectedCategory}
+	<a href={`/todos/${data.selectedCategory.id}`}>Active in this category</a>
+	<a href="/done">All completed tasks</a>
+{/if}
 
 	{#if data.todos.length}
 		<ul>
