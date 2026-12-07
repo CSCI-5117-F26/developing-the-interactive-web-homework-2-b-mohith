@@ -16,7 +16,7 @@
 	<section>
 		<h1>Active tasks</h1>
 
-		<form method="POST">
+		<form method="POST" action="?/addTask">
 			<label for="task-text">New task</label>
 			<textarea id="task-text" name="text" rows="2" required></textarea>
 			<button type="submit">Add task</button>
@@ -35,7 +35,36 @@
 		{:else}
 			<p>No active tasks yet.</p>
 		{/if}
+	
 	</section>
+	<section aria-labelledby="categories-heading">
+	<h2 id="categories-heading">Categories</h2>
+
+	<form method="POST" action="?/addCategory">
+		<label for="category-name">New category</label>
+		<input id="category-name" name="name" required />
+		<button type="submit">Add category</button>
+	</form>
+
+	{#if data.categories.length}
+		<ul>
+			{#each data.categories as category (category.id)}
+				<li>
+					<span>{category.name}</span>
+
+					<form method="POST" action="?/deleteCategory">
+						<input type="hidden" name="categoryId" value={category.id} />
+						<button type="submit" aria-label={`Delete category ${category.name}`}>
+							Delete
+						</button>
+					</form>
+				</li>
+			{/each}
+		</ul>
+	{:else}
+		<p>No categories yet.</p>
+	{/if}
+</section>
 </main>
 
 <style>

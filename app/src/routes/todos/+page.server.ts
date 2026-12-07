@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
-import type { ObjectId } from 'mongodb';
+import { ObjectId } from 'mongodb';
 import { auth } from '../../lib/server/auth.js';
 import { db } from '../../lib/server/db.js';
 import type { Actions, PageServerLoad } from './$types';
-
+import { categories } from '../../lib/server/categories.js';
 type Todo = {
 	userId: string;
 	text: string;
@@ -26,21 +26,27 @@ async function requireUser(request: Request) {
 
 export const load: PageServerLoad = async ({ request }) => {
 	const user = await requireUser(request);
+	const userCategories = await categories
+	.find({ userId: user.id })
+	.sort({ name: 1, _id: 1 })
+	.toArray();
 	const activeTodos = await todos
 		.find({ userId: user.id, done: false })
 		.sort({ createdAt: -1, _id: -1 })
 		.toArray();
 
 	return {
-		todos: activeTodos.map((todo) => ({
-			id: todo._id.toHexString(),
-			text: todo.text
-		}))
-	};
+	todos: activeTodos.map((todo) => ({
+		id: todo._id.toHexString(),
+		text: todo.text
+	})),
+	categories: userCategories.map((category) => ({
+		id: category._id.toHexString(),
+		name: category.name
+	}))}
 };
-
 export const actions = {
-	default: async ({ request }) => {
+	addTask: async ({ request }) => {
 		const user = await requireUser(request);
 		const formData = await request.formData();
 		const value = formData.get('text');
@@ -59,5 +65,39 @@ export const actions = {
 		});
 
 		redirect(303, '/todos');
+	},
+	addCategory: async ({ request }) => {
+	const user = await requireUser(request);
+	const formData = await request.formData();
+	const value = formData.get('name');
+	const name = typeof value === 'string' ? value.trim() : '';
+
+	if (!name) {
+		return fail(400, { message: 'Enter a category name.' });
 	}
+
+	await categories.insertOne({ userId: user.id, name });
+	redirect(303, '/todos');
+},
+
+deleteCategory: async ({ request }) => {
+	const user = await requireUser(request);
+	const formData = await request.formData();
+	const id = formData.get('categoryId');
+
+	if (typeof id !== 'string' || !/^[0-9a-f]{24}$/i.test(id)) {
+		return fail(400, { message: 'Invalid category.' });
+	}
+
+	const result = await categories.deleteOne({
+		_id: new ObjectId(id),
+		userId: user.id
+	});
+
+	if (result.deletedCount === 0) {
+		return fail(404, { message: 'Category not found.' });
+	}
+
+	redirect(303, '/todos');
+}
 } satisfies Actions;
