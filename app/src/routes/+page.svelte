@@ -35,9 +35,9 @@
 		<div class="rules">
 			<h2>Rules of Task Note</h2>
 			<ol>
-				<li>Sign in to add tasks.</li>
-				<li>Save changes after editing a task.</li>
-				<li>Manage tasks across active and completed lists.</li>
+				<li>Only those who sign in with GitHub may write in this notebook.</li>
+				<li>A task written under a category is filed under that category.</li>
+				<li>A task marked as done leaves the active list and is recorded under Completed.</li>
 			</ol>
 		</div>
 		<button type="button" onclick={signIn} disabled={pending}>
