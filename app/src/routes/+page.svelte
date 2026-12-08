@@ -27,23 +27,22 @@
 
 <svelte:head>
 	<title>Task Note</title>
-    <link href="https://fonts.cdnfonts.com/css/death-note-font" rel="stylesheet">
 </svelte:head>
 
-<main>
-	<section>
+<main class="cover">
+	<section class="stack">
 		<h1>Task Note</h1>
-        <p>Welcome to Task Note!, Please read the following rules before proceeding.</p>
-        <h3>Rules of Task Note</h3>
-        <ol>
-            <li>You can only add tasks if you are signed in.</li>
-            <li>Tasks will be saved automatically.</li>
-            <li>You can edit or delete tasks at any time.</li>
-        </ol>
-        <button type="button" onclick={signIn} disabled={pending}>
+		<div class="rules">
+			<h2>Rules of Task Note</h2>
+			<ol>
+				<li>Sign in to add tasks.</li>
+				<li>Save changes after editing a task.</li>
+				<li>Manage tasks across active and completed lists.</li>
+			</ol>
+		</div>
+		<button type="button" onclick={signIn} disabled={pending}>
 			{pending ? 'Opening GitHub…' : 'Continue with GitHub'}
 		</button>
-
 		{#if message}
 			<p role="alert">{message}</p>
 		{/if}
@@ -51,46 +50,38 @@
 </main>
 
 <style>
-@import url('https://fonts.cdnfonts.com/css/death-note-font');
-	main {
+	.cover {
 		display: grid;
-		min-height: 100vh;
+		min-height: 100svh;
 		place-items: center;
-		background: #202020;
-		color: #f3ebd7;
+		padding: clamp(0.85rem, 5vw, 4rem);
 	}
-
 	section {
-		width: min(30rem, 90vw);
-        height: min(45rem, 90vh);
-		box-sizing: border-box;
-		padding: 4rem 2rem;
-		border: 1px solid #45403b;
-		border-left: 3rem solid #7b2636;
+		width: min(100%, 32rem);
+		padding: clamp(1.25rem, 6vw, 3.25rem);
+		border: 1px solid #59444a;
+		border-inline-start: clamp(0.5rem, 2vw, 1.1rem) solid var(--wine);
 		border-radius: 0.25rem;
-		background: #111;
+		background: #191518;
+		box-shadow: 0 26px 60px #0a080ac2;
+		gap: 1.5rem;
+	}
+	h1 {
+		font-size: clamp(3.5rem, 12vw, 6.5rem);
 		text-align: center;
 	}
-
-	h1,h3,p,li {
-		margin: 0 0 2rem;
-		font-family: 'Death Note Font', sans-serif;
-                                                
+	.rules {
+		border-block: 1px solid #59444a;
+		padding-block: 1.15rem;
 	}
-    
-
+	ol {
+		margin: 0.65rem 0 0;
+		padding-inline-start: 1.4rem;
+	}
+	li + li {
+		margin-top: 0.4rem;
+	}
 	button {
-		padding: 0.75rem 1rem;
-		border: 1px solid #d1c6b4;
-		border-radius: 0.25rem;
-		background: #f3ebd7;
-		color: #111;
-		font-family: 'Death Note Font', sans-serif;
-		cursor: pointer;
-	}
-
-	button:disabled {
-		opacity: 0.7;
-		cursor: wait;
+		width: 100%;
 	}
 </style>

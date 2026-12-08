@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { authClient } from '../auth-client.js';
 
 	let signingOut = $state(false);
@@ -29,11 +30,15 @@
 	<strong>Task Note</strong>
 
 	<nav aria-label="Task navigation">
-		<a href="/todos">Active</a>
-		<a href="/done">Completed</a>
+		<a href="/todos" aria-current={page.route.id === '/todos/[[category]]' ? 'page' : undefined}>
+			Active
+		</a>
+		<a href="/done" aria-current={page.route.id === '/done/[[category]]' ? 'page' : undefined}>
+			Completed
+		</a>
 	</nav>
 
-	<button type="button" onclick={logOut} disabled={signingOut}>
+	<button class="secondary" type="button" onclick={logOut} disabled={signingOut}>
 		{signingOut ? 'Logging out…' : 'Log out'}
 	</button>
 </header>
@@ -47,40 +52,29 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem 1.25rem;
-		padding: 1rem 1.5rem;
-		background: #151313;
-		color: #f3ebd7;
+		gap: 0.45rem 1.25rem;
+		padding: 0.65rem var(--panel-padding);
+		border: 1px solid #59444a;
+		border-radius: 0.25rem;
+		background: #191518;
 	}
-
 	strong {
-		font-family: Georgia, serif;
+		font-size: 1.75rem;
+		font-weight: 400;
+		line-height: 1.1;
 	}
-
 	nav {
 		display: flex;
+		flex: 1 1 auto;
 		flex-wrap: wrap;
-		gap: 0.75rem;
+		gap: 0.25rem 0.5rem;
 	}
-
 	a {
-		color: inherit;
-		text-underline-offset: 0.25em;
+		padding: 0.35rem 0.55rem;
+		border-radius: 0.2rem;
 	}
-
-	button {
-		border: 0;
-		border-radius: 0.25rem;
-		padding: 0.6rem 0.9rem;
-		background: #7b2636;
-		color: white;
-		font: inherit;
-		cursor: pointer;
-	}
-
-	button:disabled {
-		opacity: 0.7;
-		cursor: wait;
+	a:hover,
+	a[aria-current='page'] {
+		background: var(--wine-dark);
 	}
 </style>

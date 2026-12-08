@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CategoryFilter from '../../../lib/components/CategoryFilter.svelte';
 	import TaskRow from '../../../lib/components/TaskRow.svelte';
 	import SignedInHeader from '../../../lib/components/SignedInHeader.svelte';
 	import type { PageProps } from './$types';
@@ -10,124 +11,126 @@
 	<title>Active tasks | Task Note</title>
 </svelte:head>
 
-<main>
+<main class="shell stack">
 	<SignedInHeader />
 
-	<section>
-		<h1>{data.selectedCategory ? `${data.selectedCategory.name} — Active` : 'Active tasks'}</h1>
+	<div class="workspace">
+		<section class="paper stack" aria-labelledby="tasks-heading">
+			<h1 id="tasks-heading">Active tasks</h1>
 
-{#if data.selectedCategory}
-	<a href="/todos">All active tasks</a>
-	<a href={`/done/${data.selectedCategory.id}`}>Completed in this category</a>
-{/if}
+			<div class="actions">
+				<CategoryFilter
+					categories={data.categories}
+					selectedId={data.selectedCategory?.id}
+					path="/todos"
+					label="Filter active tasks by category"
+				/>
 
-		<form method="POST" action="?/addTask">
-			<label for="task-text">New task</label>
-			<textarea id="task-text" name="text" rows="2" required></textarea>
-			<button type="submit">Add task</button>
-		</form>
+				{#if data.selectedCategory}
+					<a class="button" href={`/done/${data.selectedCategory.id}`}>
+						Completed in this category
+					</a>
+				{/if}
+			</div>
 
-		{#if form?.message}
-			<p role="alert">{form.message}</p>
-		{/if}
+			<form class="composer" method="POST" action="?/addTask">
+				<div class="field">
+					<label for="task-text">New task</label>
+					<textarea id="task-text" name="text" rows="2" required></textarea>
+				</div>
+				<button type="submit">Add task</button>
+			</form>
 
-		{#if data.todos.length}
-			<ul>
-				{#each data.todos as todo (todo.id)}
-					<TaskRow id={todo.id} text={todo.text} />
-				{/each}
-			</ul>
-		{:else}
-			<p>No active tasks yet.</p>
-		{/if}
-	
-	</section>
-	<section aria-labelledby="categories-heading">
-	<h2 id="categories-heading">Categories</h2>
+			{#if form?.message}
+				<p role="alert">{form.message}</p>
+			{/if}
 
-	<form method="POST" action="?/addCategory">
-		<label for="category-name">New category</label>
-		<input id="category-name" name="name" required />
-		<button type="submit">Add category</button>
-	</form>
+			{#if data.todos.length}
+				<ul class="task-list">
+					{#each data.todos as todo (todo.id)}
+						<TaskRow id={todo.id} text={todo.text} />
+					{/each}
+				</ul>
+			{:else}
+				<p class="empty">No active tasks yet.</p>
+			{/if}
+		</section>
 
-	{#if data.categories.length}
-		<ul>
-			{#each data.categories as category (category.id)}
-				<li>
-					<a
-	href={`/todos/${category.id}`}
-	aria-current={data.selectedCategory?.id === category.id ? 'page' : undefined}
->
-	{category.name}
-</a>
+		<section class="paper stack" aria-labelledby="categories-heading">
+			<h2 id="categories-heading">Categories</h2>
+			<form class="field" method="POST" action="?/addCategory">
+				<label for="category-name">New category</label>
+				<input id="category-name" name="name" required />
+				<button type="submit">Add category</button>
+			</form>
 
-					<form method="POST" action="?/deleteCategory">
-						<input type="hidden" name="categoryId" value={category.id} />
-						<button type="submit" aria-label={`Delete category ${category.name}`}>
-							Delete
-						</button>
-					</form>
-				</li>
-			{/each}
-		</ul>
-	{:else}
-		<p>No categories yet.</p>
-	{/if}
-</section>
+			{#if data.categories.length}
+				<ul class="task-list">
+					{#each data.categories as category (category.id)}
+						<li>
+							<a
+								href={`/todos/${category.id}`}
+								aria-current={data.selectedCategory?.id === category.id ? 'page' : undefined}
+							>
+								{category.name}
+							</a>
+							<form method="POST" action="?/deleteCategory">
+								<input type="hidden" name="categoryId" value={category.id} />
+								<button
+									class="secondary"
+									type="submit"
+									aria-label={`Delete category ${category.name}`}
+								>
+									Delete
+								</button>
+							</form>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="empty">No categories yet.</p>
+			{/if}
+		</section>
+	</div>
 </main>
 
 <style>
-	main {
-		max-width: 44rem;
-		margin: 2rem auto;
-		padding: 0 1rem;
-		color: #211b18;
-	}
-
-	section {
-		padding: 1.5rem;
-		border-left: 0.35rem solid #7b2636;
-		background: #f3ebd7;
-	}
-
-	h1 {
-		margin: 0 0 1rem;
-		font-family: Georgia, serif;
-	}
-
-	form {
+	.workspace {
 		display: grid;
+		gap: 1rem;
+		align-items: start;
+	}
+	.composer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
 		gap: 0.5rem;
 	}
-
-	textarea {
-		padding: 0.6rem;
-		font: inherit;
-		resize: vertical;
+	.composer .field {
+		flex: 1 1 13rem;
 	}
-
-	button {
+	.field button {
 		justify-self: start;
-		border: 0;
-		border-radius: 0.25rem;
-		padding: 0.6rem 0.9rem;
-		background: #7b2636;
-		color: white;
-		font: inherit;
-		cursor: pointer;
+		margin-top: 0.25rem;
 	}
-
-	ul {
-		padding: 0;
-		list-style: none;
+	li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		padding-block: 0.5rem;
+		border-top: 1px solid var(--rule);
 	}
-
-	ul {
-		overflow: hidden;
-		padding: 0.75rem 0;
-		border-bottom: 1px solid #cbbfa9;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+	li a {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	a[aria-current='page'] {
+		font-weight: bold;
+	}
+	@media (min-width: 55rem) {
+		.workspace {
+			grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+		}
 	}
 </style>

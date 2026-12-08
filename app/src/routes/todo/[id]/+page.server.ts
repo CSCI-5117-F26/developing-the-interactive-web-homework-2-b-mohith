@@ -3,9 +3,9 @@ import { ObjectId } from 'mongodb';
 import { auth } from '../../../lib/server/auth.js';
 import { db } from '../../../lib/server/db.js';
 import type { Actions, PageServerLoad } from './$types.js';
+import { categories } from '../../../lib/server/categories.js';
 
-
-const todos = db.collection<{ userId: string; text: string; done: boolean }>('todos');
+const todos = db.collection<{ userId: string; text: string; done: boolean;categoryId: ObjectId | null; }>('todos');
 
 async function taskFilter(request: Request, id: string) {
 	const session = await auth.api.getSession({ headers: request.headers });
@@ -29,7 +29,24 @@ export const load: PageServerLoad = async ({ request, params }) => {
 		error(404, 'Task not found');
 	}
 
-	return { text: todo.text, done: todo.done };
+	const userCategories = await categories
+	.find({ userId: filter.userId })
+	.sort({ name: 1, _id: 1 })
+	.toArray();
+
+const categoryOptions = userCategories.map((category) => ({
+	id: category._id.toHexString(),
+	name: category.name
+}));
+
+const savedCategoryId = todo.categoryId?.toHexString();
+
+return {
+	text: todo.text,
+	done: todo.done,
+	categories: categoryOptions,
+	categoryId: categoryOptions.find((category) => category.id === savedCategoryId)?.id ?? ''
+};
 };
 
 export const actions = {
@@ -43,7 +60,33 @@ export const actions = {
 			return fail(400, { message: 'Enter some text before saving.' });
 		}
 
-		const result = await todos.updateOne(filter, { $set: { text } });
+	const categoryValue = formData.get('categoryId');
+
+if (
+	typeof categoryValue !== 'string' ||
+	(categoryValue !== '' && !/^[0-9a-f]{24}$/i.test(categoryValue))
+) {
+	return fail(400, { message: 'Choose a valid category.' });
+}
+
+let categoryId: ObjectId | null = null;
+
+if (categoryValue !== '') {
+	const category = await categories.findOne({
+		_id: new ObjectId(categoryValue),
+		userId: filter.userId
+	});
+
+	if (!category) {
+		return fail(400, { message: 'That category is no longer available.' });
+	}
+
+	categoryId = category._id;
+}
+
+const result = await todos.updateOne(filter, {
+	$set: { text, categoryId }
+});
 
 		if (result.matchedCount === 0) {
 			error(404, 'Task not found');
