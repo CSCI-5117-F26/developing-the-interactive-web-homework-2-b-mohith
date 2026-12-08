@@ -11,7 +11,8 @@ Please fill out all of the following sections to help us grade your submission:
 
 ## Link to Site
 
-[<https://developing-the-interactive-web-home-neon.vercel.app/](link to the site)
+[<https://developing-the-interactive-web-home-neon.vercel.app/>]
+(link to the site)
 
 ## Challenge Task
 
